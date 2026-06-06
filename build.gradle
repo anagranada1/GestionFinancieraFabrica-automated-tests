@@ -54,9 +54,12 @@ test {
         showStandardStreams = true
         events 'passed', 'skipped', 'failed'
     }
-    // Forward the base URL override (if any) to the test JVM
-    systemProperties System.getProperties().findAll { it.key.toString().startsWith('restapi') ||
-            it.key.toString().startsWith('environment') }
+    // Forward relevant overrides (base URL, environment, Cucumber filters) to the test JVM,
+            // since Gradle test workers do not inherit the CLI -D system properties automatically.
+    systemProperties System.getProperties().findAll {
+        String key = it.key.toString()
+        key.startsWith('restapi') || key.startsWith('environment') || key.startsWith('cucumber')
+    }
 }
 
 // Make the Serenity aggregated report depend on the test run
