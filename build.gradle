@@ -1,0 +1,63 @@
+plugins {
+    id 'java'
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.2.34'
+}
+
+group = 'com.finanzas.apitests'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    serenityVersion = '4.2.34'
+    cucumberVersion = '7.20.1'
+    junitPlatformVersion = '1.11.3'
+    datafakerVersion = '2.4.2'
+    jacksonVersion = '2.18.2'
+}
+
+dependencies {
+    // Serenity BDD core + Screenplay for REST APIs (no UI/WebDriver dependencies)
+    testImplementation "net.serenity-bdd:serenity-core:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay-rest:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-ensure:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-cucumber:${serenityVersion}"
+
+    // Cucumber 7 running on the JUnit 5 Platform
+    testImplementation "io.cucumber:cucumber-java:${cucumberVersion}"
+    testImplementation "io.cucumber:cucumber-junit-platform-engine:${cucumberVersion}"
+    testImplementation "org.junit.platform:junit-platform-suite:${junitPlatformVersion}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:${junitPlatformVersion}"
+
+    // Dynamic test data generation + JSON serialization
+    testImplementation "net.datafaker:datafaker:${datafakerVersion}"
+    testImplementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+
+    // Assertions
+    testImplementation 'org.assertj:assertj-core:3.27.0'
+}
+
+test {
+    useJUnitPlatform()
+    // Always run tests so Serenity reports stay up to date
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+        events 'passed', 'skipped', 'failed'
+    }
+    // Forward the base URL override (if any) to the test JVM
+    systemProperties System.getProperties().findAll { it.key.toString().startsWith('restapi') ||
+            it.key.toString().startsWith('environment') }
+}
+
+// Make the Serenity aggregated report depend on the test run
+test.finalizedBy('aggregate')

@@ -1,0 +1,22 @@
+# Gradle
+.gradle/
+build/
+
+# Serenity reports & history
+target/
+history/
+*.lck
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+.settings/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
