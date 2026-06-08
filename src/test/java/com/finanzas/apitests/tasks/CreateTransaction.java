@@ -14,25 +14,37 @@ import java.math.BigDecimal;
 import static net.serenitybdd.screenplay.Tasks.instrumented;
 
 /**
- * Business task: register a transaction (of a given type and amount) against
- * the category remembered after a previous creation, reusing the JWT.
+ * Business task: register a transaction (of a given type and amount). By default
+ * it uses the remembered category; an explicit category id can be provided to
+ * exercise error cases (e.g. a non-existent category).
  */
 public class CreateTransaction implements Task {
 
     private final String type;
     private final BigDecimal amount;
+    private final Long explicitCategoryId;
 
     public CreateTransaction(String type, BigDecimal amount) {
-        this.type = type;
-        this.amount = amount;
+        this(type, amount, null);
     }
 
-    /** Explicit type and amount, typically taken from an Examples table. */
+    public CreateTransaction(String type, BigDecimal amount, Long explicitCategoryId) {
+        this.type = type;
+        this.amount = amount;
+        this.explicitCategoryId = explicitCategoryId;
+    }
+
+    /** Explicit type and amount against the remembered category. */
     public static CreateTransaction of(String type, BigDecimal amount) {
         return instrumented(CreateTransaction.class, type, amount);
     }
 
-    /** Random (but valid) type and amount. */
+    /** Explicit type, amount and category id (for error scenarios). */
+    public static CreateTransaction of(String type, BigDecimal amount, Long categoryId) {
+        return instrumented(CreateTransaction.class, type, amount, categoryId);
+    }
+
+    /** Random (but valid) type and amount against the remembered category. */
     public static CreateTransaction forRememberedCategory() {
         TransactionRequest random = TransactionBuilder.aTransaction().build();
         return of(random.getType(), random.getAmount());
@@ -42,7 +54,9 @@ public class CreateTransaction implements Task {
     @Step("{0} registers a {1} transaction of {2}")
     public <T extends Actor> void performAs(T actor) {
         String token = actor.recall(SessionKeys.AUTH_TOKEN);
-        Long categoryId = Long.valueOf(actor.recall(SessionKeys.CREATED_CATEGORY_ID));
+        Long categoryId = (explicitCategoryId != null)
+                ? explicitCategoryId
+                : Long.valueOf(actor.recall(SessionKeys.CREATED_CATEGORY_ID));
 
         TransactionRequest request = TransactionBuilder.aTransaction()
                 .withCategoryId(categoryId)

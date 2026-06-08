@@ -32,6 +32,11 @@ public class TransactionStepDefinitions {
         theActorInTheSpotlight().attemptsTo(CreateTransaction.of(type, amount));
     }
 
+    @When("she registers a {string} transaction of {bigdecimal} for a non-existent category")
+    public void sheRegistersATransactionForANonExistentCategory(String type, BigDecimal amount) {
+        theActorInTheSpotlight().attemptsTo(CreateTransaction.of(type, amount, 999_999_999L));
+    }
+
     @When("she lists her transactions")
     public void sheListsHerTransactions() {
         theActorInTheSpotlight().attemptsTo(ListTransactions.all());

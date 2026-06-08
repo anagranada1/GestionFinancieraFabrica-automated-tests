@@ -50,6 +50,11 @@ public class BudgetStepDefinitions {
         theActorInTheSpotlight().attemptsTo(DeleteBudget.theRememberedOne());
     }
 
+    @When("she tries to delete a budget with id {string}")
+    public void sheTriesToDeleteABudgetWithId(String id) {
+        theActorInTheSpotlight().attemptsTo(DeleteBudget.byId(id));
+    }
+
     @When("she requests the budget comparison")
     public void sheRequestsTheBudgetComparison() {
         theActorInTheSpotlight().attemptsTo(GetBudgetComparison.report());

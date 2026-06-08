@@ -1,6 +1,7 @@
 package com.finanzas.apitests.stepdefinitions;
 
 import com.finanzas.apitests.builders.CategoryBuilder;
+import com.finanzas.apitests.models.CategoryRequest;
 import com.finanzas.apitests.questions.ResponseField;
 import com.finanzas.apitests.questions.ResponseList;
 import com.finanzas.apitests.support.SessionKeys;
@@ -55,6 +56,16 @@ public class CategoryStepDefinitions {
     @When("she deletes that category")
     public void sheDeletesThatCategory() {
         theActorInTheSpotlight().attemptsTo(DeleteCategory.theRememberedOne());
+    }
+
+    @When("she requests a category with id {string}")
+    public void sheRequestsACategoryWithId(String id) {
+        theActorInTheSpotlight().attemptsTo(GetCategoryById.withId(id));
+    }
+
+    @When("she tries to create a category with a blank name")
+    public void sheTriesToCreateACategoryWithABlankName() {
+        theActorInTheSpotlight().attemptsTo(CreateCategory.withDetails(new CategoryRequest("")));
     }
 
     @And("the response contains the created category data")
