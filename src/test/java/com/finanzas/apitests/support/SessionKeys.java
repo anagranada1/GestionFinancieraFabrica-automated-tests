@@ -17,6 +17,9 @@ public final class SessionKeys {
     /** The name of the last category created in the current scenario. */
     public static final String CREATED_CATEGORY_NAME = "createdCategoryName";
 
+    /** The id of the last budget created in the current scenario. */
+    public static final String CREATED_BUDGET_ID = "createdBudgetId";
+
     private SessionKeys() {
     }
 }

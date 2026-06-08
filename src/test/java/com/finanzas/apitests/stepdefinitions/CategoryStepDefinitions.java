@@ -1,18 +1,22 @@
 package com.finanzas.apitests.stepdefinitions;
 
+import com.finanzas.apitests.builders.CategoryBuilder;
 import com.finanzas.apitests.questions.ResponseField;
-import com.finanzas.apitests.questions.ResponseStatusCode;
+import com.finanzas.apitests.questions.ResponseList;
 import com.finanzas.apitests.support.SessionKeys;
 import com.finanzas.apitests.tasks.CreateCategory;
+import com.finanzas.apitests.tasks.DeleteCategory;
 import com.finanzas.apitests.tasks.GetCategoryById;
+import com.finanzas.apitests.tasks.ListCategories;
+import com.finanzas.apitests.tasks.UpdateCategory;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
-import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
 import static net.serenitybdd.screenplay.actors.OnStage.theActorInTheSpotlight;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.emptyOrNullString;
 
@@ -21,14 +25,16 @@ import static org.hamcrest.Matchers.emptyOrNullString;
  */
 public class CategoryStepDefinitions {
 
-    @When("she creates a new category with random data")
-    public void sheCreatesANewCategoryWithRandomData() {
-        theActorInTheSpotlight().attemptsTo(CreateCategory.withRandomData());
+    @When("she creates a category named {string}")
+    public void sheCreatesACategoryNamed(String name) {
+        theActorInTheSpotlight().attemptsTo(
+                CreateCategory.withDetails(CategoryBuilder.aCategory().withNameBasedOn(name).build()));
     }
 
-    @Given("she has created a new category")
-    public void sheHasCreatedANewCategory() {
-        theActorInTheSpotlight().attemptsTo(CreateCategory.withRandomData());
+    @Given("she has created a category named {string}")
+    public void sheHasCreatedACategoryNamed(String name) {
+        theActorInTheSpotlight().attemptsTo(
+                CreateCategory.withDetails(CategoryBuilder.aCategory().withNameBasedOn(name).build()));
     }
 
     @When("she requests that category by its id")
@@ -36,10 +42,19 @@ public class CategoryStepDefinitions {
         theActorInTheSpotlight().attemptsTo(GetCategoryById.theRememberedOne());
     }
 
-    @Then("the API responds with status code {int}")
-    public void theApiRespondsWithStatusCode(int expectedStatus) {
-        theActorInTheSpotlight().should(
-                seeThat("the response status code", ResponseStatusCode.value(), equalTo(expectedStatus)));
+    @When("she lists her categories")
+    public void sheListsHerCategories() {
+        theActorInTheSpotlight().attemptsTo(ListCategories.all());
+    }
+
+    @When("she updates that category to {string}")
+    public void sheUpdatesThatCategoryTo(String newName) {
+        theActorInTheSpotlight().attemptsTo(UpdateCategory.toNameBasedOn(newName));
+    }
+
+    @When("she deletes that category")
+    public void sheDeletesThatCategory() {
+        theActorInTheSpotlight().attemptsTo(DeleteCategory.theRememberedOne());
     }
 
     @And("the response contains the created category data")
@@ -56,6 +71,20 @@ public class CategoryStepDefinitions {
         String expectedName = theActorInTheSpotlight().recall(SessionKeys.CREATED_CATEGORY_NAME);
         theActorInTheSpotlight().should(
                 seeThat("the category id", ResponseField.at("id"), equalTo(expectedId)),
+                seeThat("the category name", ResponseField.at("nombre"), equalTo(expectedName)));
+    }
+
+    @And("the category list contains the created category")
+    public void theCategoryListContainsTheCreatedCategory() {
+        String expectedName = theActorInTheSpotlight().recall(SessionKeys.CREATED_CATEGORY_NAME);
+        theActorInTheSpotlight().should(
+                seeThat("the category names", ResponseList.at("nombre"), hasItem(expectedName)));
+    }
+
+    @And("the response reflects the updated name")
+    public void theResponseReflectsTheUpdatedName() {
+        String expectedName = theActorInTheSpotlight().recall(SessionKeys.CREATED_CATEGORY_NAME);
+        theActorInTheSpotlight().should(
                 seeThat("the category name", ResponseField.at("nombre"), equalTo(expectedName)));
     }
 }

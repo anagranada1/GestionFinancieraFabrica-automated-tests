@@ -26,11 +26,11 @@ public class SmokeStepDefinitions {
                 .getProperty("restapi.baseurl");
     }
 
-    @Then("a non-empty API base URL is resolved")
-    public void aNonEmptyApiBaseUrlIsResolved() {
+    @Then("a non-empty API base URL starting with {string} is resolved")
+    public void aNonEmptyApiBaseUrlStartingWithIsResolved(String scheme) {
         assertThat(baseUrl)
                 .as("restapi.baseurl resolved from configuration")
                 .isNotBlank()
-                .startsWith("http");
+                .startsWith(scheme);
     }
 }

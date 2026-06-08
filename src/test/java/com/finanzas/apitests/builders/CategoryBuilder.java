@@ -26,6 +26,12 @@ public class CategoryBuilder {
         return this;
     }
 
+    /** Build a unique name from a base label coming from an Examples table. */
+    public CategoryBuilder withNameBasedOn(String base) {
+        this.name = base + " " + FAKER.number().digits(4);
+        return this;
+    }
+
     public CategoryRequest build() {
         return new CategoryRequest(name);
     }
